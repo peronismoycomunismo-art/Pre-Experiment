@@ -1,4 +1,4 @@
-name: Code-Server Minimal
+name: Code-Server Service (Port 3000)
 
 on:
   workflow_dispatch:
@@ -11,6 +11,7 @@ on:
           - '1'
           - '2'
           - '4'
+          - '6'
 
 jobs:
   run-code-server:
@@ -18,13 +19,22 @@ jobs:
     timeout-minutes: 120
 
     steps:
-      - name: Install code-server
-        run: curl -fsSL https://code-server.dev/install.sh | sh
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Start code-server with built-in proxy/tunnel if available
+      - name: Install and run code-server service
         run: |
-          # Si prefieres usar un túnel rápido alternativo o dejar que code-server corra limpio:
-          code-server --bind-addr 127.0.0.1:8080 --auth none &
+          echo "Instalando code-server..."
+          curl -fsSL https://code-server.dev/install.sh | sh
           
-          # Túnel rápido alternativo con localtunnel (muy ligero)
-          npx localtunnel --port 8080
+          echo "Iniciando code-server en el puerto 3000..."
+          PASSWORD="" code-server --bind-addr 127.0.0.1:3000 --auth none &
+          
+          echo "Esperando a que el servicio esté listo..."
+          sleep 3
+          
+          echo "¡Servicio iniciado correctamente en el puerto 3000!"
+          
+          while true; do
+            sleep 60
+          done
