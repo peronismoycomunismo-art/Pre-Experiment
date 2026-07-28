@@ -1,0 +1,30 @@
+name: Code-Server Minimal
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration_hours:
+        description: 'Tiempo máximo activo (horas)'
+        default: '2'
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '4'
+
+jobs:
+  run-code-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Install code-server
+        run: curl -fsSL https://code-server.dev/install.sh | sh
+
+      - name: Start code-server with built-in proxy/tunnel if available
+        run: |
+          # Si prefieres usar un túnel rápido alternativo o dejar que code-server corra limpio:
+          code-server --bind-addr 127.0.0.1:8080 --auth none &
+          
+          # Túnel rápido alternativo con localtunnel (muy ligero)
+          npx localtunnel --port 8080
